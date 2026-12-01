@@ -187,7 +187,7 @@ def historical(conn, symbols, effective, start, end, *, save=False):
 
 def compare_observation(neo, ssi, *, integral=False):
     """Compare provider values exactly as reported, without unit conversion."""
-    from alert_ns import decimal_value
+    from src.finance.alert_ns import decimal_value
     left = decimal_value(neo, positive=not integral, integral=integral)
     right = decimal_value(ssi, positive=not integral, integral=integral)
     return left, right, left - right
