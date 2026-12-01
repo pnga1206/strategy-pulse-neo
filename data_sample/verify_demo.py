@@ -1,4 +1,4 @@
-﻿"""Verify generated data and exercise the five tabs from an offline checkout."""
+"""Verify generated data and exercise the five tabs from an offline checkout."""
 
 from contextlib import closing
 from datetime import date
@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+import sys
 
 from streamlit.testing.v1 import AppTest
 
@@ -54,8 +55,9 @@ def verify_arithmetic(db):
 
 
 def verify_dashboard():
+    sys.path.insert(0,str(ROOT))
     os.environ["STRATEGY_PULSE_DB"] = str(DEMO)
-    app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    app = AppTest.from_file(str(ROOT / "src" / "app" / "app.py"), default_timeout=30).run()
     assert not app.exception and not app.error
     assert [t.label for t in app.tabs] == [
         "Tổng quan", "Chi tiết mã", "Phân tích lịch sử", "Kiểm chứng", "Phương pháp"]

@@ -3,8 +3,8 @@ import hashlib
 import json
 from datetime import datetime, time
 
-from audit_eod_overlap import FIELDS, compare_symbol
-from sources import VN, normalize_candles, trading_date
+from src.data.audit_eod_overlap import FIELDS, compare_symbol
+from src.neo_api.sources import VN, normalize_candles, trading_date
 
 CROSS_SOURCE = "CROSS_SOURCE_EOD_VERIFIED"
 MARKET_CLOSED = "MARKET_CLOSED_STATUS"

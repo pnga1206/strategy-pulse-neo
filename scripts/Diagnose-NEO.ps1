@@ -14,5 +14,10 @@ if (!$Python) {
     }
 }
 
-& $Python -X utf8 -B (Join-Path $root 'diagnose_neo.py') --date $Date
-if ($LASTEXITCODE -ne 0) { throw "NEO diagnostics exited with code $LASTEXITCODE." }
+Push-Location -LiteralPath $root
+try {
+    & $Python -X utf8 -B -m src.neo_api.diagnose_neo --date $Date
+    if ($LASTEXITCODE -ne 0) { throw "NEO diagnostics exited with code $LASTEXITCODE." }
+} finally {
+    Pop-Location
+}

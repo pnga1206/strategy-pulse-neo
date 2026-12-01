@@ -9,17 +9,17 @@ from pathlib import Path
 
 import requests
 
-from alert_ns import DEFAULT_THRESHOLD, evaluate, session_date
-from pvrm_rm import INDEX, VERSION, market_regime, relative_performance
-from sources import OHLCV, VN, SourceError, ssi_headers, ssi_history, stamp, symbol_code
-from storage import connect
+from src.data.paths import RESEARCH_DB, UNIVERSE_PATH
+from src.finance.alert_ns import DEFAULT_THRESHOLD, evaluate, session_date
+from src.finance.pvrm_rm import INDEX, VERSION, market_regime, relative_performance
+from src.neo_api.sources import OHLCV, VN, SourceError, ssi_headers, ssi_history, stamp, symbol_code
+from src.data.storage import connect
 
-ROOT = Path(__file__).resolve().parent
 SOURCE = 'SSI_REST'
 
 
 def universe():
-    config = json.loads((ROOT / 'vn100_20261116.json').read_text(encoding='utf8'))
+    config = json.loads((UNIVERSE_PATH).read_text(encoding='utf8'))
     symbols = tuple(sorted(symbol_code(s) for s in config['symbols']))
     if len(symbols) != 100 or len(set(symbols)) != 100:
         raise ValueError('INVALID_VN100_SNAPSHOT')
@@ -217,7 +217,7 @@ def overlap(conn):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--db', type=Path, default=ROOT / 'strategy_pulse.sqlite3')
+    parser.add_argument('--db', type=Path, default=RESEARCH_DB)
     commands = parser.add_subparsers(dest='command', required=True)
     for name in ('backfill', 'calculate', 'coverage'):
         command = commands.add_parser(name)

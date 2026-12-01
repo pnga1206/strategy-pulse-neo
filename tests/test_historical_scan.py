@@ -2,8 +2,8 @@ import unittest
 from datetime import date, timedelta
 from unittest.mock import Mock, patch
 
-from historical_scan import backfill, historical, windows
-from storage import connect
+from src.analytics.historical_scan import backfill, historical, windows
+from src.data.storage import connect
 
 
 class HistoricalTests(unittest.TestCase):
@@ -40,7 +40,7 @@ class HistoricalTests(unittest.TestCase):
     def test_backfill_preserves_existing_dates(self):
         first = date.fromisoformat(self.days[0])
         bar = dict(date=self.days[0], open='90', high='90', low='90', close='90', volume='1', value='90')
-        with patch('historical_scan.ssi_headers'), patch('historical_scan.ssi_history', return_value=[bar]) as get, patch('builtins.print'):
+        with patch('src.analytics.historical_scan.ssi_headers'), patch('src.analytics.historical_scan.ssi_history', return_value=[bar]) as get, patch('builtins.print'):
             backfill(self.conn, Mock(), ('FPT',), first, first)
             backfill(self.conn, Mock(), ('FPT',), first, first)
         self.assertEqual(get.call_count, 2)

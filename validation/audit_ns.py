@@ -1,11 +1,12 @@
 
 import sqlite3
+from pathlib import Path
 import json
 from collections import Counter
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
-DB = "strategy_pulse.sqlite3"
+DB = Path(__file__).resolve().parents[1] / "strategy_pulse.sqlite3"
 TARGET = "2026-11-20"
 
 def number(value):

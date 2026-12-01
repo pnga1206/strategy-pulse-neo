@@ -12,20 +12,20 @@ from uuid import uuid4
 
 import requests
 
-from alert_ns import WINDOW, run_scan
-from eod_evidence import CROSS_SOURCE, MARKET_CLOSED, collected_after_close, read_audit, verify_pairs
-from eod_storage import (ConcurrentChange, check_scan, check_windows, copy_rows, index_dates, index_row,
+from src.data.paths import ROOT, UNIVERSE_PATH
+from src.finance.alert_ns import WINDOW, run_scan
+from src.data.eod_evidence import CROSS_SOURCE, MARKET_CLOSED, collected_after_close, read_audit, verify_pairs
+from src.data.eod_storage import (ConcurrentChange, check_scan, check_windows, copy_rows, index_dates, index_row,
                          open_db, prior_result,
                          publish, reconcile_reference, require)
-from pvrm_rm import INDEX, calculate, save_index
-from scan import collect_neo, collect_ssi, load_vn100
-from sources import (NEO, VN, SourceError, get_json, neo_headers, normalize_stock,
+from src.finance.pvrm_rm import INDEX, calculate, save_index
+from src.data.scan import collect_neo, collect_ssi, load_vn100
+from src.neo_api.sources import (NEO, VN, SourceError, get_json, neo_headers, normalize_stock,
                      normalize_candles, ssi_headers, ssi_history, stamp, stock_rows, trading_date)
-from storage import APP_ID, connect, save_neo, save_ssi
+from src.data.storage import APP_ID, connect, save_neo, save_ssi
 
-ROOT = Path(__file__).resolve().parent
 SLOTS = tuple(time(hour, minute) for hour, minute in ((15, 15), (15, 30), (15, 45), (16, 0), (16, 30)))
-EFFECTIVE = date.fromisoformat(json.loads((ROOT / "vn100_20261116.json").read_text())["effective_date"])
+EFFECTIVE = date.fromisoformat(json.loads((UNIVERSE_PATH).read_text())["effective_date"])
 NETWORK_CODES = {"PROXY_ERROR", "TRANSPORT_ERROR", "TIMEOUT"}
 PENDING_CODES = {"STALE_TRADING_DATE", "MISSING_OR_DUPLICATE_STOCK"}
 

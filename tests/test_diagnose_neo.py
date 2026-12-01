@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 
 import requests
 
-from diagnose_neo import diagnose
+from src.neo_api.diagnose_neo import diagnose
 
 
 class DiagnoseNeoTests(unittest.TestCase):
@@ -21,7 +21,7 @@ class DiagnoseNeoTests(unittest.TestCase):
             {"marketCode": "HOSE", "symbol": "ACB", "tradingDate": trading_day}
         ]}})
 
-    @patch("diagnose_neo.neo_headers", return_value={"Authorization": "Bearer private-token"})
+    @patch("src.neo_api.diagnose_neo.neo_headers", return_value={"Authorization": "Bearer private-token"})
     def test_hose_status_and_stock_date(self, _):
         session = MagicMock()
         session.get.side_effect = [
@@ -42,7 +42,7 @@ class DiagnoseNeoTests(unittest.TestCase):
         self.assertEqual(session.get.call_args_list[0].kwargs["params"], {"marketCode": "HOSE"})
         self.assertNotIn("private", repr(result))
 
-    @patch("diagnose_neo.neo_headers", return_value={})
+    @patch("src.neo_api.diagnose_neo.neo_headers", return_value={})
     def test_parser_errors_and_timestamp_redaction(self, _):
         session = MagicMock()
         session.get.side_effect = [
@@ -58,7 +58,7 @@ class DiagnoseNeoTests(unittest.TestCase):
         self.assertIsNone(market["response_timestamp"])
         self.assertEqual(result["stockDetail"]["error"], "INVALID_TRADING_DATE")
 
-    @patch("diagnose_neo.neo_headers", return_value={})
+    @patch("src.neo_api.diagnose_neo.neo_headers", return_value={})
     def test_proxy_stops_and_hides_details(self, _):
         session = MagicMock()
         session.get.side_effect = requests.exceptions.ProxyError("10061 private-proxy-url")

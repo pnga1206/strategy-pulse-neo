@@ -5,3 +5,4 @@ __pycache__/
 /.eod/
 .pytest_cache/
 *.pyc
+/reports/

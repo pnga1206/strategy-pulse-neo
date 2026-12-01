@@ -1,4 +1,4 @@
-﻿"""Offline EOD scheduler and SQLite publication tests."""
+"""Offline EOD scheduler and SQLite publication tests."""
 import io
 import json
 import sqlite3
@@ -11,12 +11,12 @@ from pathlib import Path
 from unittest.mock import patch
 from uuid import uuid4
 
-import eod_scanner as scanner
-import eod_storage as storage
-from alert_ns import run_scan
-from pvrm_rm import calculate
-from sources import SourceError, VN
-from storage import connect, save_neo
+import src.data.eod_scanner as scanner
+import src.data.eod_storage as storage
+from src.finance.alert_ns import run_scan
+from src.finance.pvrm_rm import calculate
+from src.neo_api.sources import SourceError, VN
+from src.data.storage import connect, save_neo
 
 
 class RuntimeTests(unittest.TestCase):
@@ -112,8 +112,8 @@ class RuntimeTests(unittest.TestCase):
 
         with patch.object(scanner, "neo_date", return_value=(self.day, {})), \
              patch.object(scanner, "ssi_history", return_value=[{"date": self.day.isoformat()}] * 21), \
-             patch("scan.get_json", side_effect=neo_response), patch("scan.sleep"), \
-             patch("scan.stamp", return_value=f"{self.day.isoformat()}T14:00:00+07:00"), \
+             patch("src.data.scan.get_json", side_effect=neo_response), patch("src.data.scan.sleep"), \
+             patch("src.data.scan.stamp", return_value=f"{self.day.isoformat()}T14:00:00+07:00"), \
              patch.object(scanner, "collect_ssi") as collect_ssi:
             self.assertEqual(self.at(22, 56, requested=self.day), "RETRY")
         collect_ssi.assert_not_called()
@@ -164,7 +164,7 @@ class RuntimeTests(unittest.TestCase):
         script = """
 from pathlib import Path
 import sys
-from eod_scanner import Busy, exclusive
+from src.data.eod_scanner import Busy, exclusive
 try:
     with exclusive(Path(sys.argv[1])):
         raise SystemExit(2)

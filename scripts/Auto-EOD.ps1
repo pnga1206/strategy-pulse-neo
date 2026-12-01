@@ -1,4 +1,4 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param(
     [Parameter(Mandatory, Position=0)]
     [ValidateSet('Install', 'Status', 'Remove', 'Run')]
@@ -14,7 +14,7 @@ $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $task = 'StrategyPulse NEO Auto EOD'
 $recovery = 'StrategyPulse NEO EOD Recovery'
 $taskNames = @($task, $recovery)
-$entry = Join-Path $root 'eod_scanner.py'
+$module = 'src.data.eod_scanner'
 
 function Resolve-Python {
     if ($Python) {
@@ -49,7 +49,7 @@ switch ($Action) {
         $exe = Resolve-Python
         Push-Location -LiteralPath $root
         try {
-            $argsForScanner = @('-X', 'utf8', '-B', $entry)
+            $argsForScanner = @('-X', 'utf8', '-B', '-m', $module)
             if ($Date) { $argsForScanner += @('--date', $Date) }
             if ($RecoverAudit) { $argsForScanner += @('--recover-audit', $RecoverAudit) }
             & $exe @argsForScanner
@@ -103,7 +103,7 @@ switch ($Action) {
     </EventTrigger>
 '@
         function New-TaskXml($triggers, $mode) {
-            $xmlArguments = & $escape ('-X utf8 -B "' + $entry + '" ' + $mode)
+            $xmlArguments = & $escape ('-X utf8 -B -m ' + $module + ' ' + $mode)
             @"
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo><Description>StrategyPulse NEO HOSE end-of-day scan</Description></RegistrationInfo>

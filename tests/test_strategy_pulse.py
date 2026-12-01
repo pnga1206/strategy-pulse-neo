@@ -4,9 +4,9 @@ from contextlib import closing
 from datetime import date
 from unittest.mock import Mock, patch
 
-from scan import collect_neo, load_vn100
-from sources import SourceError, normalize_candles, normalize_status, normalize_stock
-from storage import connect, save_ssi
+from src.data.scan import collect_neo, load_vn100
+from src.neo_api.sources import SourceError, normalize_candles, normalize_status, normalize_stock
+from src.data.storage import connect, save_ssi
 
 DAY = date(2026, 11, 20)
 STOCK = {'symbol': 'HPG', 'marketCode': 'HOSE', 'closePrice': '20450',
@@ -51,7 +51,7 @@ class Tests(unittest.TestCase):
             reply({'data': []}),
             reply({'status': 0, 'data': {'content': [STOCK]}}),
         ]
-        with closing(connect(':memory:')) as db, patch('scan.sleep'):
+        with closing(connect(':memory:')) as db, patch('src.data.scan.sleep'):
             auth = lambda _: {'Authorization': 'SYNTHETIC_SECRET'}
             first, state = collect_neo(db, http, ('HPG', 'FPT'), DAY, authenticate=auth)
             self.assertEqual(state, 'PARTIAL')
@@ -100,9 +100,9 @@ class Tests(unittest.TestCase):
                 raise SourceError('INVALID_SSI_CONTENT', 200)
             return bars
 
-        with closing(connect(':memory:')) as db, patch('scan.sleep'), patch('builtins.print'), \
-                patch('scan.get_json', side_effect=market), patch('scan.ssi_headers', return_value={}), \
-                patch('scan.ssi_history', side_effect=history):
+        with closing(connect(':memory:')) as db, patch('src.data.scan.sleep'), patch('builtins.print'), \
+                patch('src.data.scan.get_json', side_effect=market), patch('src.data.scan.ssi_headers', return_value={}), \
+                patch('src.data.scan.ssi_history', side_effect=history):
             runs = [collect_neo(db, None, symbols, DAY, authenticate=lambda _: {},
                                 history_window=(DAY, DAY)) for _ in range(2)]
             self.assertEqual([state for _, state in runs], ['PARTIAL', 'PARTIAL'])

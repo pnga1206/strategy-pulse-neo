@@ -8,11 +8,11 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation, localcontext
 from pathlib import Path
 
-from storage import connect
+from src.data.paths import RESEARCH_DB
+from src.data.storage import connect
 
 WINDOW = 20
 DEFAULT_THRESHOLD = '1.5'
-ROOT = Path(__file__).resolve().parent
 
 
 def decimal_value(value, *, positive=False, integral=False):
@@ -155,7 +155,7 @@ def summarize(results):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--db', type=Path, default=ROOT / 'strategy_pulse.sqlite3')
+    parser.add_argument('--db', type=Path, default=RESEARCH_DB)
     parser.add_argument('--scan-id', required=True)
     parser.add_argument('--threshold', default=DEFAULT_THRESHOLD,
                         help='Design threshold for S (inclusive), not empirically validated.')

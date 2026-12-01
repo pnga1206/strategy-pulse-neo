@@ -46,7 +46,7 @@ $py = '.\.venv\Scripts\python.exe'
 & $py -m pip install -r requirements.txt pytest
 & $py -B data_sample/generate_demo.py
 $env:STRATEGY_PULSE_DB = (Resolve-Path data_sample/simulated.sqlite3).Path
-& $py -B -m streamlit run app.py --server.address 127.0.0.1
+& $py -B -m streamlit run src/app/app.py --server.address 127.0.0.1
 ```
 
 Dùng Python 3.13. Trình duyệt mở tại `http://127.0.0.1:8501`. Bộ sinh chỉ cần chạy một lần và không ghi đè SQLite có sẵn. Bản demo có dữ liệu cho 100 mã, ngày mặc định 26/11/2026 và đầy đủ năm tab. Dashboard hiển thị nhãn **DỮ LIỆU MÔ PHỎNG**. Sau khi cài thư viện, quy trình trên không cần API key hoặc IP whitelist.
@@ -60,19 +60,17 @@ Mở một terminal tại checkout và chạy `& .\.venv\Scripts\python.exe -X u
 Bộ test được giữ nguyên. Chạy tập offline không cần fixture nhà cung cấp từ checkout sạch:
 
 ```powershell
-$tests = (Get-ChildItem test_*.py | Where-Object Name -ne 'test_eod_evidence.py').Name
-.\.venv\Scripts\python.exe -X utf8 -B -m pytest -p no:cacheprovider -q @tests `
-    --deselect=test_eod_scanner.py::RuntimeTests::test_scan_day_pipeline_with_archived_responses `
-    --deselect=test_eod_scanner.py::PublicationTests::test_replay_missing_symbol_rollback_and_history `
-    --deselect=test_dashboard_refinement.py::HistoryTests::test_reconcile_four_periods_against_python_counts `
-    --deselect=test_dashboard_refinement.py::DashboardTests::test_date_selection_tabs_and_provenance
+.\.venv\Scripts\python.exe -X utf8 -B -m pytest -p no:cacheprovider -q tests --ignore=tests/test_eod_evidence.py `
+    --deselect=tests/test_eod_scanner.py::RuntimeTests::test_scan_day_pipeline_with_archived_responses `
+    --deselect=tests/test_eod_scanner.py::PublicationTests::test_replay_missing_symbol_rollback_and_history `
+    --deselect=tests/test_dashboard_refinement.py::HistoryTests::test_reconcile_four_periods_against_python_counts `
+    --deselect=tests/test_dashboard_refinement.py::DashboardTests::test_date_selection_tabs_and_provenance
 ```
 
 Để chạy bộ đầy đủ, cần snapshot và SQLite gốc được phép sử dụng. Đặt SQLite ở `strategy_pulse.sqlite3` và ba tệp fixture ở `reports/neo_ssi_audit_2026-11-26_27a8702e93ae/` theo các đường dẫn test. Để chạy toàn bộ test sau khi đặt fixture, dùng lệnh sau từ thư mục checkout:
 
 ```powershell
-$tests = (Get-ChildItem test_*.py).Name
-.\.venv\Scripts\python.exe -X utf8 -B -m pytest -p no:cacheprovider -q @tests
+.\.venv\Scripts\python.exe -X utf8 -B -m pytest -p no:cacheprovider -q tests
 ```
 
 Với dữ liệu được phép và một scan NEO phù hợp, `validation/validate_pvrm.py --db <db> --scan-id <id> --out <thư-mục-mới>` đối chiếu từ đầu vào đã lưu. Dùng `--help` để xem đối số. `validation/verify_historical_batch.py` kiểm kho batch đã lưu. Mở dashboard là xem kết quả đã ghi, còn phép đối chiếu độc lập tính lại từ dữ liệu đầu vào.
@@ -81,16 +79,20 @@ Với dữ liệu được phép và một scan NEO phù hợp, `validation/vali
 
 | Đường dẫn | Vai trò |
 |---|---|
-| `app.py`, `dashboard_history.py`, `.streamlit/` | Giao diện và truy vấn thống kê chỉ đọc. |
-| `alert_ns.py`, `pvrm_rm.py` | Tính P/V và R/M. |
-| `sources.py`, `scan.py`, `storage.py` | Giao tiếp nguồn, chuẩn hóa và lưu trữ. |
-| `eod_*.py`, `scripts/` | Điều phối EOD, xác minh, publish và recovery. |
-| `historical_*.py`, `vn100_20261116.json` | Tính và chạy batch lịch sử trên rổ cố định. |
-| `validation/`, `test_*.py` | Đối chiếu độc lập và hồi quy. |
+| `src/neo_api/` | Kết nối NEO/SSI và chẩn đoán nguồn. |
+| `src/data/` | Rổ VN100, đường dẫn dữ liệu, SQLite, thu thập, xuất bản EOD và recovery. |
+| `src/finance/` | Tính P/V và R/M. |
+| `src/analytics/` | Xử lý lịch sử và thống kê chỉ đọc. |
+| `src/app/`, `.streamlit/` | Dashboard và cấu hình giao diện. |
+| `scripts/`, `validation/`, `tests/` | Vận hành PowerShell, kiểm chứng độc lập và hồi quy. |
 | `data_sample/` | Sinh và kiểm tra SQLite mô phỏng offline. |
-| `docs/`, `report/` | Hướng dẫn kiến trúc, dữ liệu, tái lập và vị trí PDF chính thức. |
+| `docs/`, `report/` | Kiến trúc, hướng dẫn tái lập và báo cáo. |
 
 Đối chiếu các mốc định lượng trong báo cáo theo [hướng dẫn tái lập](docs/REPRODUCIBILITY.md). Xem [đối chiếu đề bài](docs/ARCHITECTURE.md), [từ điển dữ liệu](docs/DATA_DICTIONARY.md) và [kết quả kiểm thử](docs/TEST_RESULTS.md).
+
+## CLI vận hành
+
+Chạy module từ thư mục repository với `python -m`. Ví dụ, `python -B -m src.data.scan --help`, `python -B -m src.data.eod_scanner --help` và `python -B -m src.analytics.historical_batch --help`. Các script PowerShell giữ nguyên tham số. Task Scheduler đã cài từ bố cục cũ vẫn trỏ entry point cũ và cần đăng ký lại nếu chuyển máy vận hành sang bố cục mới. Hướng dẫn về checkpoint batch có trong [kiến trúc](docs/ARCHITECTURE.md).
 
 ## Giới hạn và mục đích học thuật
 

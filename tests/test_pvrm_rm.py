@@ -4,8 +4,8 @@ from contextlib import closing
 from datetime import date, timedelta
 from decimal import Decimal
 
-from pvrm_rm import calculate, market_regime, relative_performance, save_index
-from storage import connect, save_neo, save_ssi
+from src.finance.pvrm_rm import calculate, market_regime, relative_performance, save_index
+from src.data.storage import connect, save_neo, save_ssi
 
 DAY = date(2026, 11, 20)
 DATES = [(DAY-timedelta(days=i)).isoformat() for i in range(32)

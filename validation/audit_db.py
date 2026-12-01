@@ -2,7 +2,7 @@
 import sqlite3
 from pathlib import Path
 
-DB = Path("strategy_pulse.sqlite3")
+DB = Path(__file__).resolve().parents[1] / "strategy_pulse.sqlite3"
 
 if not DB.exists():
     raise SystemExit(f"Không tìm thấy database: {DB.resolve()}")

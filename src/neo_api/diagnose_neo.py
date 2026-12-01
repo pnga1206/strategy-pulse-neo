@@ -6,8 +6,8 @@ from datetime import date
 
 import requests
 
-from scan import load_vn100
-from sources import (NEO, SourceError, get_json, neo_headers, neo_response_timestamp,
+from src.data.scan import load_vn100
+from src.neo_api.sources import (NEO, SourceError, get_json, neo_headers, neo_response_timestamp,
                      normalize_status, stamp, stock_rows, trading_date)
 
 

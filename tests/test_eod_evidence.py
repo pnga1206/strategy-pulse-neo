@@ -6,10 +6,10 @@ from datetime import date
 from unittest.mock import patch
 from uuid import uuid4
 
-import eod_scanner as scanner
-import eod_storage as storage
-from eod_evidence import CROSS_SOURCE, read_audit, verify_pairs
-from storage import connect, save_neo
+import src.data.eod_scanner as scanner
+import src.data.eod_storage as storage
+from src.data.eod_evidence import CROSS_SOURCE, read_audit, verify_pairs
+from src.data.storage import connect, save_neo
 
 
 class CrossSourceTests(unittest.TestCase):

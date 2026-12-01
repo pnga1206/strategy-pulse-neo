@@ -10,11 +10,11 @@ from uuid import uuid4
 
 import requests
 
-from sources import (NEO, VN, SourceError, get_json, neo_headers, neo_response_timestamp, normalize_status,
+from src.data.paths import RESEARCH_DB, UNIVERSE_PATH
+from src.neo_api.sources import (NEO, VN, SourceError, get_json, neo_headers, neo_response_timestamp, normalize_status,
                      normalize_stock, ssi_headers, ssi_history, stamp, stock_rows, symbol_code)
-from storage import connect, save_neo, save_ssi
+from src.data.storage import connect, save_neo, save_ssi
 
-ROOT = Path(__file__).resolve().parent
 
 
 def collect_neo(conn, session, symbols, target, market='HOSE', *, authenticate=neo_headers,
@@ -133,7 +133,7 @@ def collect_ssi(conn, session, scan_id, symbols, start, cutoff, *, fail_fast=Fal
 
 
 def load_vn100(target):
-    config = json.loads((ROOT / 'vn100_20261116.json').read_text(encoding='utf8'))
+    config = json.loads((UNIVERSE_PATH).read_text(encoding='utf8'))
     symbols = tuple(symbol_code(s) for s in config['symbols'])
     if len(symbols) != 100 or len(set(symbols)) != 100 or target < date.fromisoformat(config['effective_date']):
         raise SourceError('INVALID_VN100_SNAPSHOT')
@@ -142,7 +142,7 @@ def load_vn100(target):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--db', type=Path, default=ROOT / 'strategy_pulse.sqlite3')
+    parser.add_argument('--db', type=Path, default=RESEARCH_DB)
     sub = parser.add_subparsers(dest='command', required=True)
     sub.add_parser('init-db')
     neo = sub.add_parser('neo')

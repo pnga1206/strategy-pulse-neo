@@ -4,8 +4,8 @@ from contextlib import closing
 from decimal import Decimal as D,localcontext
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from historical_batch import readonly, fingerprint, INPUTS, OUTPUTS, existing_scans, read_scan, metrics
-from historical_scan import universe
+from src.analytics.historical_batch import readonly, fingerprint, INPUTS, OUTPUTS, existing_scans, read_scan, metrics
+from src.analytics.historical_scan import universe
 
 def inspect(pilot):
     with closing(readonly(Path(__file__).resolve().parents[1] / 'strategy_pulse.sqlite3')) as c:

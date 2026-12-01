@@ -3,11 +3,12 @@ import os
 import re
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
-from pathlib import Path
 from time import sleep
 
 import requests
 from dotenv import load_dotenv
+
+from src.data.paths import ROOT
 
 NEO = 'https://neoapi.vpbanks.com.vn/neo-api'
 NEO_AUTH = 'https://external.vpbanks.com.vn/auth/token'
@@ -211,7 +212,7 @@ def get_json(session, url, *, method='get', **kwargs):
 
 
 def neo_headers(session):
-    load_dotenv(Path(__file__).resolve().with_name('.env'))
+    load_dotenv(ROOT / '.env')
     headers = {'x-device': os.getenv('NEO_DEVICE', 'pier-vscode-test'),
                'x-devicetype': os.getenv('NEO_DEVICETYPE', 'chrome')}
     token = os.getenv('NEO_ACCESS_TOKEN', '').strip()
@@ -230,7 +231,7 @@ def neo_headers(session):
 
 
 def ssi_headers(session):
-    load_dotenv(Path(__file__).resolve().with_name('.env'))
+    load_dotenv(ROOT / '.env')
     key, secret = os.getenv('SSI_API_KEY'), os.getenv('SSI_API_SECRET')
     if not key or not secret:
         raise SourceError('MISSING_SSI_CONFIGURATION')

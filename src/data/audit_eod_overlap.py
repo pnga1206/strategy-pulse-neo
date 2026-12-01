@@ -3,15 +3,15 @@ import argparse
 import json
 from collections import Counter
 from datetime import date
-from pathlib import Path
 from time import sleep
 from uuid import uuid4
 
 import requests
 
-from historical_scan import compare_observation
-from scan import load_vn100
-from sources import (NEO, SourceError, candle_evidence, get_json, neo_headers, neo_response_timestamp, number,
+from src.data.paths import ROOT
+from src.analytics.historical_scan import compare_observation
+from src.data.scan import load_vn100
+from src.neo_api.sources import (NEO, SourceError, candle_evidence, get_json, neo_headers, neo_response_timestamp, number,
                      ssi_headers, ssi_history, stamp, stock_rows, trading_date)
 
 FIELDS = dict(open="openPrice", high="highPrice", low="lowPrice",
@@ -169,7 +169,7 @@ def main():
     parser.add_argument("--date", required=True, type=date.fromisoformat)
     target = parser.parse_args().date
     symbols = load_vn100(target)
-    folder = Path(__file__).resolve().parent / "reports" / f"neo_ssi_audit_{target}_{uuid4().hex[:12]}"
+    folder = ROOT / "reports" / f"neo_ssi_audit_{target}_{uuid4().hex[:12]}"
     folder.mkdir()
     print(json.dumps({"audit_directory": str(folder)}), flush=True)
     with requests.Session() as session:

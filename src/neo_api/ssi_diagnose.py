@@ -2,7 +2,6 @@
 import argparse
 from datetime import date
 import json
-from pathlib import Path
 import sqlite3
 
 import requests
@@ -10,7 +9,8 @@ from urllib.parse import urlsplit
 from dotenv import load_dotenv
 import os
 
-from sources import SSI, SourceError, ssi_headers, ssi_history
+from src.data.paths import ROOT
+from src.neo_api.sources import SSI, SourceError, ssi_headers, ssi_history
 
 
 def emit(**facts):
@@ -21,7 +21,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--live', action='store_true', help='Request a Market Data token and sample daily bars.')
     args = parser.parse_args()
-    root = Path(__file__).resolve().parent
+    root = ROOT
     load_dotenv(root / '.env')
     proxies = requests.utils.get_environ_proxies(SSI)
     selected = proxies.get('https') or proxies.get('all')

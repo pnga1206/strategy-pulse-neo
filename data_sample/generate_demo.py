@@ -1,4 +1,4 @@
-﻿"""Generate an offline SQLite demo without reading market data or calling APIs."""
+"""Generate an offline SQLite demo without reading market data or calling APIs."""
 
 from contextlib import closing
 from datetime import timedelta
@@ -8,9 +8,9 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from dashboard_history import RESEARCH_END
-from historical_scan import historical, universe
-from storage import connect
+from src.analytics.dashboard_history import RESEARCH_END
+from src.analytics.historical_scan import historical, universe
+from src.data.storage import connect
 
 OUTPUT = Path(__file__).with_name("simulated.sqlite3")
 

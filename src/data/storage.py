@@ -100,3 +100,15 @@ def save_ssi(conn, symbol, bars, collected):
                 low=excluded.low, close=excluded.close, volume=excluded.volume, value=excluded.value
             """, ((symbol, bar['date'], collected, *(bar[k] for k in
                    ('open', 'high', 'low', 'close', 'volume', 'value'))) for bar in bars))
+
+
+def snapshots(conn):
+    has_history = conn.execute("SELECT 1 FROM sqlite_master WHERE name='historical_scans'").fetchone()
+    label = "COALESCE(h.source, 'NEO_SSI')" if has_history else "'NEO_SSI'"
+    join = 'LEFT JOIN historical_scans h USING(scan_id)' if has_history else ''
+    return conn.execute(f"""
+        SELECT scan.scan_id,target_date,started_at,finished_at,status,{label}
+        FROM scans AS scan {join}
+        WHERE EXISTS (SELECT 1 FROM ns_results WHERE scan_id=scan.scan_id)
+        ORDER BY target_date DESC, (6) DESC, started_at DESC, scan.scan_id DESC
+        """).fetchall()

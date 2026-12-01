@@ -10,11 +10,12 @@ from pathlib import Path
 import sqlite3
 from time import monotonic
 
-from historical_scan import ROOT, SOURCE, calculations, universe
-from alert_ns import DEFAULT_THRESHOLD
-from pvrm_rm import VERSION
-from sources import stamp
-from storage import connect
+from src.data.paths import RESEARCH_DB
+from src.analytics.historical_scan import SOURCE, calculations, universe
+from src.finance.alert_ns import DEFAULT_THRESHOLD
+from src.finance.pvrm_rm import VERSION
+from src.neo_api.sources import stamp
+from src.data.storage import connect
 
 INPUTS = ('ssi_ohlcv', 'index_daily_closes', 'neo_observations',
           'ssi_backfill_windows', 'ssi_backfill_issues')
@@ -65,7 +66,8 @@ def days_for(conn, symbols):
 
 def manifest(conn, symbols, effective, backup):
     file = Path(__file__)
-    code = [file, *(ROOT / name for name in ('historical_scan.py','alert_ns.py','pvrm_rm.py'))]
+    finance = file.resolve().parents[1] / 'finance'
+    code = [file, file.with_name('historical_scan.py'), finance / 'alert_ns.py', finance / 'pvrm_rm.py']
     observed = days_for(conn, set(symbols))
     return dict(backup=str(backup.resolve()), symbols=list(symbols), effective=effective,
                 days=observed, inputs=fingerprint(conn, INPUTS),
@@ -234,7 +236,7 @@ def main():
     parser.add_argument('--backup',type=Path,required=True)
     parser.add_argument('--from',dest='first',default=BEGIN,type=lambda s:date.fromisoformat(s).isoformat())
     parser.add_argument('--through',default=END,type=lambda s:date.fromisoformat(s).isoformat())
-    parser.add_argument('--db',type=Path,default=ROOT/'strategy_pulse.sqlite3')
+    parser.add_argument('--db',type=Path,default=RESEARCH_DB)
     args=parser.parse_args()
     require(BEGIN<=args.first<=args.through<=END,'DATE_OUTSIDE_POLICY')
     began=monotonic()

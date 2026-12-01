@@ -11,9 +11,12 @@ from pathlib import Path
 
 import streamlit as st
 
-from dashboard_history import PERIODS, RESEARCH_END, history_stats, ratio
+from src.analytics.dashboard_history import PERIODS, RESEARCH_END, history_stats, ratio
 
-DB = Path(__file__).with_name('strategy_pulse.sqlite3')
+from src.data.paths import RESEARCH_DB, UNIVERSE_PATH
+from src.data.storage import snapshots
+
+DB = RESEARCH_DB
 CATEGORIES = ('P và V', 'Chỉ P', 'Chỉ V', 'Không có sự kiện P/V', 'Không đánh giá được')
 COLORS = ('#C77DFF', '#70D6FF', '#FF8FAB', '#EDEDF3', '#F6EACD')
 COLOR_BY_STATUS = dict(zip(CATEGORIES, COLORS))
@@ -101,18 +104,6 @@ STYLE = """
 
 def open_readonly(path):
     return sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True)
-
-
-def snapshots(conn):
-    has_history = conn.execute("SELECT 1 FROM sqlite_master WHERE name='historical_scans'").fetchone()
-    label = "COALESCE(h.source, 'NEO_SSI')" if has_history else "'NEO_SSI'"
-    join = 'LEFT JOIN historical_scans h USING(scan_id)' if has_history else ''
-    return conn.execute(f"""
-        SELECT scan.scan_id,target_date,started_at,finished_at,status,{label}
-        FROM scans AS scan {join}
-        WHERE EXISTS (SELECT 1 FROM ns_results WHERE scan_id=scan.scan_id)
-        ORDER BY target_date DESC, (6) DESC, started_at DESC, scan.scan_id DESC
-        """).fetchall()
 
 
 def finite(value):
@@ -713,7 +704,7 @@ def history_table(rows):
 
 def history_tab(path, revision):
     period = st.selectbox('Khoảng thời gian nghiên cứu', tuple(PERIODS), key='sp_hist_period')
-    universe = json.loads(Path(__file__).with_name('vn100_20261116.json').read_text(encoding='utf-8'))
+    universe = json.loads(UNIVERSE_PATH.read_text(encoding='utf-8'))
     try:
         summary = cached_history(str(path), revision, universe, period)
     except (OSError, sqlite3.Error):

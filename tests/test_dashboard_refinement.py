@@ -4,18 +4,17 @@ import os
 import sqlite3
 from collections import defaultdict
 from contextlib import closing
-from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
 
-from app import CATEGORIES, data_metadata, open_readonly, results, saved_context, snapshots
-from dashboard_history import RESEARCH_END, history_stats
+from src.data.paths import DASHBOARD_PATH, RESEARCH_DB, UNIVERSE_PATH
+from src.app.app import CATEGORIES, data_metadata, open_readonly, results, saved_context, snapshots
+from src.analytics.dashboard_history import RESEARCH_END, history_stats
 
-ROOT = Path(__file__).resolve().parent
-DB = ROOT / 'strategy_pulse.sqlite3'
-UNIVERSE = json.loads((ROOT / 'vn100_20261116.json').read_text(encoding='utf8'))
+DB = RESEARCH_DB
+UNIVERSE = json.loads(UNIVERSE_PATH.read_text(encoding='utf8'))
 
 
 class HistoryTests(TestCase):
@@ -108,7 +107,7 @@ class DashboardTests(TestCase):
         from datetime import date
 
         with patch.dict(os.environ, {'STRATEGY_PULSE_DB': str(DB)}):
-            app = AppTest.from_file(str(ROOT / 'app.py'), default_timeout=45).run()
+            app = AppTest.from_file(str(DASHBOARD_PATH), default_timeout=45).run()
             self.assertFalse(app.exception)
             self.assertEqual([x.label for x in app.tabs],
                              ['Tổng quan','Chi tiết mã','Phân tích lịch sử','Kiểm chứng','Phương pháp'])

@@ -8,10 +8,10 @@ from datetime import date, datetime
 from decimal import Decimal, localcontext
 from pathlib import Path
 
-from sources import VN, SourceError, number, ssi_history, stamp
-from storage import connect
+from src.data.paths import RESEARCH_DB
+from src.neo_api.sources import VN, SourceError, number, ssi_history, stamp
+from src.data.storage import connect
 
-ROOT = Path(__file__).resolve().parent
 INDEX = 'VNINDEX'
 VERSION = 'PVRM-1.0'
 
@@ -133,7 +133,7 @@ def calculate(conn, scan_id):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--db', type=Path, default=ROOT / 'strategy_pulse.sqlite3')
+    parser.add_argument('--db', type=Path, default=RESEARCH_DB)
     commands = parser.add_subparsers(dest='command', required=True)
     fetch = commands.add_parser('import-index')
     fetch.add_argument('--from', dest='start', type=date.fromisoformat, required=True)

@@ -4,8 +4,8 @@ from contextlib import closing
 from datetime import date, timedelta
 from decimal import Decimal
 
-from alert_ns import evaluate, run_scan
-from storage import connect, save_neo, save_ssi
+from src.finance.alert_ns import evaluate, run_scan
+from src.data.storage import connect, save_neo, save_ssi
 
 TARGET = date(2026, 11, 20)
 DAYS = [TARGET - timedelta(days=n) for n in range(1, 32)
