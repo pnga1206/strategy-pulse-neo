@@ -53,6 +53,12 @@ Dùng Python 3.13. Trình duyệt mở tại `http://127.0.0.1:8501`. Bộ sinh 
 
 Để xem kết quả nghiên cứu, đặt `STRATEGY_PULSE_DB` trỏ tới bản SQLite được cấp quyền. SQLite thật, backup và raw snapshot được giữ ngoài GitHub. Chỉ thu thập NEO/SSI khi có quyền và cấu hình cần thiết. Sao chép `.env.example` thành `.env` cục bộ để cấu hình thu thập. Không dùng Auto-EOD hay lệnh thu thập khi kiểm demo offline.
 
+## Tái lập với dữ liệu nghiên cứu thật
+
+Gói dữ liệu này bổ sung bản SQLite nghiên cứu đã làm sạch sau thời điểm nộp bài để giảng viên tái lập kết quả. Bản bổ sung giữ nguyên mã nguồn và kết quả nghiên cứu. SQLite vận hành gốc và các fixture recovery vẫn được lưu riêng.
+
+[Hướng dẫn chạy dashboard với dữ liệu nghiên cứu](research_data/README.md) trình bày cách clone repository, cài dependencies, kiểm tra SHA-256 và giải nén theo Phụ lục A.3. Dashboard chạy offline với `STRATEGY_PULSE_DB` và không cần API key.
+
 ## Kiểm thử và tái lập
 
 Mở một terminal tại checkout và chạy `& .\.venv\Scripts\python.exe -X utf8 -B data_sample/verify_demo.py` để tính lại độc lập từ đầu vào mô phỏng và kiểm tra AppTest với dữ liệu có sẵn.

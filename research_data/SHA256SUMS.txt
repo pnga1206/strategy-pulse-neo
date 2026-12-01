@@ -1,0 +1,2 @@
+ea8d57018f5df2a149258c6468de4f211affa562c408c840cbe9569237bd2d92  strategy_pulse_research.zip
+deca7989fc9753bc3619a8ff8cfa7155c7ce469ee86a0ea2e6fa58e0bf9c33d6  strategy_pulse_research.sqlite3
