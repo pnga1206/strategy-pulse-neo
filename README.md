@@ -73,7 +73,7 @@ Bộ test được giữ nguyên. Chạy tập offline không cần fixture nhà
 .\.venv\Scripts\python.exe -X utf8 -B -m pytest -p no:cacheprovider -q tests
 ```
 
-Với dữ liệu được phép và một scan NEO phù hợp, `validation/validate_pvrm.py --db <db> --scan-id <id> --out <thư-mục-mới>` đối chiếu từ đầu vào đã lưu. Dùng `--help` để xem đối số. `validation/verify_historical_batch.py` kiểm kho batch đã lưu. Mở dashboard là xem kết quả đã ghi, còn phép đối chiếu độc lập tính lại từ dữ liệu đầu vào.
+Với dữ liệu được phép và một scan NEO phù hợp, `validation/validate_pvrm.py --db <db> --scan-id <id> --out <thư-mục-mới>` đối chiếu từ đầu vào đã lưu. Dùng `--help` để xem đối số. `validation/verify_historical_batch.py` dành cho bản kho batch có manifest và fingerprint đầu vào khớp. Xem tài liệu tái lập để đối chiếu bản kho nghiên cứu chốt 26/11. Mở dashboard là xem kết quả đã ghi, còn phép đối chiếu độc lập tính lại từ dữ liệu đầu vào.
 
 ## Cấu trúc
 
