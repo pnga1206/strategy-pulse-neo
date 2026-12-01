@@ -1,34 +1,86 @@
-# Tái lập với dữ liệu nghiên cứu
+# Tái lập kết quả với dữ liệu nghiên cứu
 
-Gói này được bổ sung sau thời điểm nộp bài để giảng viên tái lập kết quả. Gói bảo toàn phạm vi dữ liệu và kết quả đã báo cáo. Mã nguồn, thuật toán và tag `v1.0.0` được giữ nguyên. SQLite vận hành gốc và các fixture recovery vẫn được lưu riêng.
+## Nguồn và phạm vi dữ liệu
 
-Dùng PowerShell và Python 3.13. Các bước giải nén và đặt `STRATEGY_PULSE_DB` theo Phụ lục A.3 của báo cáo.
+| Phương thức | Nguồn dữ liệu | Phạm vi |
+|---|---|---|
+| NEO_SSI | VPBankS NEO REST cho giá và khối lượng cổ phiếu phiên đánh giá. SSI REST cho OHLCV tham chiếu và VN-Index. | Các phiên 20, 23, 25 và 26/11/2026, tổng cộng 400 mã-lượt hợp lệ. |
+| SSI_ONLY | SSI REST cho dữ liệu cổ phiếu và VN-Index. | 1.424 phiên quan sát từ 01/02/2021 đến 19/11/2026, tổng cộng 134.858 mã-lượt hợp lệ. |
+
+Dashboard đọc giá, khối lượng, VN-Index và kết quả P/V/R/M từ SQLite. Sử dụng dữ liệu đã lưu không cần `.env` hoặc API key. API key chỉ cần khi thu thập dữ liệu mới. Khi đó, dùng thông tin xác thực do nhà cung cấp cấp cho bạn.
+
+## Cài đặt trên Windows
+
+Cần Git, Python 3.13 và PowerShell. Chạy các lệnh sau từ thư mục muốn đặt repository.
 
 ```powershell
 git clone https://github.com/pnga1206/strategy-pulse-neo.git
-Set-Location strategy-pulse-neo
+if ($LASTEXITCODE -ne 0) { throw 'Không thể clone repository.' }
+Set-Location -LiteralPath .\strategy-pulse-neo -ErrorAction Stop
+
 python -m venv .venv
+if ($LASTEXITCODE -ne 0) { throw 'Không thể tạo môi trường Python. Xem phương án thay thế bên dưới.' }
 $py = '.\.venv\Scripts\python.exe'
 & $py -m pip install -r requirements.txt
-if ($LASTEXITCODE) { throw 'Cài đặt dependencies thất bại.' }
+if ($LASTEXITCODE -ne 0) { throw 'Không thể cài các gói trong requirements.txt.' }
+```
 
+Nếu `ensurepip` thất bại khi tạo môi trường, cài [uv](https://docs.astral.sh/uv/getting-started/installation/) rồi chạy khối sau từ thư mục repository, thay cho bước tạo môi trường và cài gói ở trên.
+
+```powershell
+python -m venv --without-pip .venv
+if ($LASTEXITCODE -ne 0) { throw 'Không thể tạo môi trường Python.' }
+$py = '.\.venv\Scripts\python.exe'
+uv pip install --python $py -r requirements.txt
+if ($LASTEXITCODE -ne 0) { throw 'Không thể cài các gói trong requirements.txt.' }
+```
+
+## Xác minh và giải nén dữ liệu
+
+Từ thư mục repository, xác minh SHA-256 của ZIP theo `SHA256SUMS.txt`, giải nén vào `research_data` và xác minh SHA-256 của SQLite. Nếu SQLite đã có sẵn, lệnh kiểm tra trực tiếp tệp đó.
+
+```powershell
 function Confirm-ResearchHash($Name) {
-    $line = @(Get-Content -LiteralPath .\research_data\SHA256SUMS.txt |
-        Where-Object { $_ -cmatch ('^[0-9a-f]{64}  ' + [regex]::Escape($Name) + '$') })
-    if ($line.Count -ne 1) { throw "Thiếu hoặc trùng checksum cho $Name." }
-    $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath (Join-Path research_data $Name)).Hash
-    if ($actual -ine $line[0].Substring(0, 64)) { throw "Sai SHA-256 cho $Name." }
+    $checksumFile = '.\research_data\SHA256SUMS.txt'
+    $pattern = '^[0-9a-f]{64}  ' + [regex]::Escape($Name) + '$'
+    $lines = @(Get-Content -LiteralPath $checksumFile -ErrorAction Stop |
+        Where-Object { $_ -cmatch $pattern })
+    if ($lines.Count -ne 1) { throw "Thiếu hoặc trùng checksum cho $Name." }
+
+    $path = Join-Path '.\research_data' $Name
+    $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $path -ErrorAction Stop).Hash
+    if ($actual -ine $lines[0].Substring(0, 64)) { throw "SHA-256 không khớp cho $Name." }
 }
 
 Confirm-ResearchHash 'strategy_pulse_research.zip'
-Expand-Archive -LiteralPath .\research_data\strategy_pulse_research.zip -DestinationPath .\research_data
+$sqlite = '.\research_data\strategy_pulse_research.sqlite3'
+if (-not (Test-Path -LiteralPath $sqlite -PathType Leaf)) {
+    Expand-Archive -LiteralPath .\research_data\strategy_pulse_research.zip -DestinationPath .\research_data -ErrorAction Stop
+}
 Confirm-ResearchHash 'strategy_pulse_research.sqlite3'
-$env:STRATEGY_PULSE_DB = (Resolve-Path .\research_data\strategy_pulse_research.sqlite3).Path
+```
+
+## Khởi chạy dashboard
+
+Dùng cùng cửa sổ PowerShell sau khi xác minh dữ liệu. Mở [http://127.0.0.1:8501](http://127.0.0.1:8501) khi Streamlit khởi động.
+
+```powershell
+$py = '.\.venv\Scripts\python.exe'
+$env:STRATEGY_PULSE_DB = (Resolve-Path -LiteralPath .\research_data\strategy_pulse_research.sqlite3 -ErrorAction Stop).Path
 & $py -B -m streamlit run src/app/app.py --server.address 127.0.0.1
 ```
 
-Mở `http://127.0.0.1:8501`. Dashboard đọc dữ liệu cục bộ. Quy trình này không cần `.env` hay API key. API key chỉ cần khi thu thập dữ liệu mới. Khi đó, dùng thông tin xác thực do nhà cung cấp cấp cho chính mình.
+## Đối chiếu kết quả
 
-Ở phiên 26/11/2026, đối chiếu 100 mã hợp lệ và P/V/P&V bằng 0/32/0. Chọn **Toàn bộ lịch sử** để đối chiếu 1.424 phiên SSI_ONLY và 134.858 mã-lượt hợp lệ. Các tổng P/V/P&V lần lượt là 7.815/20.393/4.788. Gói có bốn phiên NEO_SSI với 400 mã-lượt hợp lệ.
+Trong **Tổng quan**, chọn ngày **26/11/2026** để đối chiếu **100 mã hợp lệ**, **P = 0**, **V = 32** và **P&V = 0**.
 
-Hai trường metadata lưu đường dẫn nội bộ đã được chuyển thành đường dẫn tương đối. Giá, khối lượng, chỉ số và kết quả P/V/R/M giữ nguyên. Các fixture snapshot riêng phục vụ kiểm thử recovery được mô tả trong README chính.
+Trong **Phân tích lịch sử**, chọn khoảng thời gian tương ứng để đối chiếu dữ liệu SSI_ONLY.
+
+| Khoảng | Số phiên | Mã-lượt hợp lệ | P | V | P&V |
+|---|---:|---:|---:|---:|---:|
+| 1 năm | 244 | 24.310 | 952 | 3.712 | 711 |
+| 3 năm | 742 | 71.796 | 3.689 | 10.993 | 2.452 |
+| 5 năm | 1.241 | 118.327 | 6.269 | 17.830 | 3.920 |
+| Toàn bộ lịch sử | 1.424 | 134.858 | 7.815 | 20.393 | 4.788 |
+
+Trong toàn bộ lịch sử SSI_ONLY, có **23.420** mã-lượt đạt ít nhất một trong hai điều kiện P hoặc V. Tại các ngưỡng RVOL 1,2, 1,5 và 2,0, số mã-lượt đạt ngưỡng lần lượt là **36.070**, **20.393** và **8.901**.

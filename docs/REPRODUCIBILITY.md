@@ -1,12 +1,14 @@
 # Tái lập và đối chiếu báo cáo
 
+Xem [hướng dẫn tái lập với dữ liệu nghiên cứu](../research_data/README.md) để cài môi trường Python, kiểm tra SHA-256, giải nén SQLite và khởi chạy dashboard.
+
 | Mức kiểm tra | Cách thực hiện | Điều kiện |
 |---|---|---|
-| Xem kết quả đã lưu | Chạy Streamlit với SQLite nghiên cứu qua `STRATEGY_PULSE_DB` | Cần kho được cấp quyền sử dụng. |
-| Tính lại độc lập | Chạy `validation/validate_pvrm.py --db <db> --scan-id <id> --out <thư-mục-mới>` cho phiên NEO; dùng trình `verify_research.py` trong hồ sơ bàn giao với kho nghiên cứu đã cấp quyền để kiểm toàn bộ | Cần dữ liệu đầu vào và tính toán đã lưu trong kho được cấp quyền. |
-| Kiểm thử chức năng clone offline | Sinh `data_sample/simulated.sqlite3`, chạy `data_sample/verify_demo.py` và Streamlit | Không cần dữ liệu thị trường, token hay IP whitelist. |
+| Xem kết quả nghiên cứu đã lưu | Chạy dashboard với SQLite nghiên cứu qua `STRATEGY_PULSE_DB`. | Dùng SQLite từ gói nghiên cứu. Không cần `.env` hoặc API key. |
+| Tính lại độc lập một phiên NEO_SSI | Chạy `validation/validate_pvrm.py --db <db> --scan-id <id> --out <thư-mục-mới>` với Python trong môi trường dự án. | Chọn một scan có đủ dữ liệu đầu vào đã lưu. |
+| Kiểm thử chức năng bằng dữ liệu mô phỏng | Sinh `data_sample/simulated.sqlite3`, chạy `data_sample/verify_demo.py` và Streamlit theo [hướng dẫn demo](../data_sample/README.md). | Dùng dữ liệu mô phỏng để kiểm thử phần mềm. |
 
-## Mốc đối chiếu nghiên cứu khi có quyền dữ liệu
+## Mốc đối chiếu nghiên cứu
 
 | Chỉ tiêu | Giá trị |
 |---|---:|
@@ -20,6 +22,8 @@
 | V lịch sử | 20.393 / 134.858 = 15,12% |
 | P&V lịch sử | 4.788 / 134.858 = 3,55% |
 
-Đối chiếu các tỷ lệ bằng phép chia trên tổng mã-lượt đủ dữ liệu. Chọn **Toàn bộ lịch sử** trong dashboard khi dùng kho nghiên cứu. Log, snapshot, SQLite thật và backup chỉ được bàn giao qua kênh được phép sau khi xác minh điều khoản quyền dữ liệu. Bộ mô phỏng do chương trình sinh riêng, có 14 scan SSI_ONLY, 1.400 mã-lượt và không có phiên NEO_SSI. So sánh chỉ báo trong demo với đầu vào mô phỏng để xác nhận chức năng, không dùng các giá trị mô phỏng làm kết quả báo cáo.
+Khi dùng SQLite nghiên cứu, chọn **Toàn bộ lịch sử** trong dashboard. Mẫu số của các tỷ lệ là tổng mã-lượt có dữ liệu hợp lệ.
 
-`validation/verify_historical_batch.py` dùng với bản kho batch có fingerprint đầu vào như manifest đã lưu. Kho nghiên cứu cuối kỳ có các đầu vào bổ sung sau checkpoint batch. Bộ kiểm fingerprint báo không khớp trên cả bố cục cũ và mới. Kiểm chứng toàn bộ kho cuối kỳ bằng `verify_research.py` trong hồ sơ bàn giao.
+Bộ mô phỏng có 14 phiên SSI_ONLY, 1.400 mã-lượt và không có phiên NEO_SSI. Dùng số liệu mô phỏng để kiểm thử chức năng. Đối chiếu kết quả báo cáo bằng SQLite nghiên cứu.
+
+`validation/verify_historical_batch.py` áp dụng cho kho batch có fingerprint đầu vào khớp với manifest. SQLite nghiên cứu có đầu vào bổ sung sau checkpoint nên không khớp fingerprint đó. Gói nghiên cứu công khai cung cấp SQLite để xem kết quả và đối chiếu các mốc trên. Fixture snapshot phục vụ kiểm thử recovery và trình `verify_research.py` dùng để tính lại toàn bộ kho không có trong repository.
