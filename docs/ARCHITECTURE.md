@@ -1,4 +1,4 @@
-﻿# Kiến trúc và đối chiếu đề bài
+# Kiến trúc và đối chiếu đề bài
 
 ```mermaid
 flowchart LR
@@ -31,3 +31,62 @@ flowchart LR
 | §11 sản phẩm và UX | Dashboard 5 tab, bộ chọn ngày, bảng, biểu đồ | Mốc và nhãn mô phỏng hiển thị rõ trên bộ demo. |
 | §11 kiểm chứng | [Kết quả kiểm thử](TEST_RESULTS.md) và [Quy trình tái lập](REPRODUCIBILITY.md) | Tách ba mức quan sát, tính lại, kiểm chức năng. |
 | §11 tài liệu và trình bày | README, docs, thư mục báo cáo | Chèn link GitHub vào PDF chính thức. |
+
+## Repository tree
+
+```text
+strategy-pulse-neo/
+|-- .streamlit/
+|   +-- config.toml
+|-- data_sample/
+|   |-- README.md
+|   |-- generate_demo.py
+|   +-- verify_demo.py
+|-- docs/
+|   |-- images/
+|   |   +-- README.md
+|   |-- ARCHITECTURE.md
+|   |-- DATA_DICTIONARY.md
+|   |-- REPRODUCIBILITY.md
+|   +-- TEST_RESULTS.md
+|-- report/
+|   +-- README.md
+|-- scripts/
+|   |-- Audit-NEO-SSI.ps1
+|   |-- Auto-EOD.ps1
+|   +-- Diagnose-NEO.ps1
+|-- validation/
+|   |-- validate_pvrm.py
+|   +-- verify_historical_batch.py
+|-- .env.example
+|-- .gitignore
+|-- README.md
+|-- alert_ns.py
+|-- app.py
+|-- audit_db.py
+|-- audit_eod_overlap.py
+|-- audit_ns.py
+|-- dashboard_history.py
+|-- diagnose_neo.py
+|-- eod_evidence.py
+|-- eod_scanner.py
+|-- eod_storage.py
+|-- historical_batch.py
+|-- historical_scan.py
+|-- pvrm_rm.py
+|-- requirements.txt
+|-- scan.py
+|-- sources.py
+|-- ssi_diagnose.py
+|-- storage.py
+|-- test_alert_ns.py
+|-- test_dashboard_refinement.py
+|-- test_diagnose_neo.py
+|-- test_eod_evidence.py
+|-- test_eod_scanner.py
+|-- test_historical_scan.py
+|-- test_pvrm_rm.py
+|-- test_ssi_connection.py
+|-- test_strategy_pulse.py
++-- vn100_20261116.json
+```
