@@ -1,3 +1,7 @@
-# Báo cáo chính thức
+# Báo cáo nghiên cứu
 
-Báo cáo cuối kỳ StrategyPulse NEO được nộp riêng theo quy định học phần và không được công khai trong repository này.
+StrategyPulse NEO là dự án nghiên cứu học thuật về sự kiện kỹ thuật trên rổ VN100. Báo cáo nghiên cứu đầy đủ được lưu riêng.
+
+- [Phương pháp PVRM-1.0](../README.md#phương-pháp-pvrm-10)
+- [Kết quả kiểm chứng và kiểm thử](../docs/TEST_RESULTS.md)
+- [Hướng dẫn tái lập với dữ liệu nghiên cứu](../research_data/README.md)

@@ -1,12 +1,22 @@
-﻿# Kiểm thử bàn giao
+# Kết quả kiểm thử
 
-| Phạm vi | Kết quả |
-|---|---|
-| Clone Git local sạch từ bundle, Python 3.13 venv mới, cài từ cache wheel | 42 gói cài được và kiểm dependency tương thích. Lần chạy dùng uv với wheel cache vì môi trường thử nghiệm không tải được từ mạng và ensurepip không khởi tạo được. |
-| Hồi quy từ clone, chưa có dữ liệu được cấp quyền | 34 PASS, 0 FAIL, 15 subtest PASS. Tám test phụ thuộc dữ liệu thật được giữ nguyên. |
-| Demo có dữ liệu từ clone | 14 scan, 1.400 mã-lượt. P/V/R/M khớp với phép tính phân số độc lập. P/V/P&V ở 26/11/2026 là 6/11/0 cho bộ mô phỏng. |
-| Dashboard từ clone | AppTest xác nhận 5 tab, 4 biểu đồ, 100 mã, các khoảng lịch sử, nhãn mô phỏng và đổi ngày. Streamlit health trả `ok`. |
-| Hồi quy với kho nghiên cứu trong kiểm tra nội bộ trước đó | 42 PASS, 0 FAIL, 24 subtest PASS. |
-| Kiểm tra trực quan trình duyệt | Công cụ trình duyệt chưa kết nối được để chụp ảnh. |
+Các kết quả dưới đây gắn với phiên bản và dữ liệu của từng lần chạy.
 
-AppTest và pytest trả exit 0. Windows báo lỗi quyền khi dọn thư mục tạm của trình kiểm thử sau khi chạy xong. [Phương pháp đối chiếu số liệu báo cáo](REPRODUCIBILITY.md).
+| Phạm vi | Commit | Dữ liệu kiểm thử | Test đạt | Subtest đạt | Test lỗi |
+|---|---|---|---:|---:|---:|
+| Hồi quy không cần fixture thị trường | `30b4e29` | Các fixture tổng hợp trong bộ test. Loại 8 test cần SQLite nghiên cứu hoặc snapshot recovery. | 34 | 15 | 0 |
+| Hồi quy với dữ liệu nghiên cứu công khai | `2c15341` | SQLite giải nén từ gói nghiên cứu công khai. Loại 4 test cần snapshot recovery riêng. | 38 | 19 | 0 |
+| Hồi quy đầy đủ | `30b4e29` | SQLite nghiên cứu và snapshot recovery được cấp quyền sử dụng cho lần kiểm thử. | 42 | 24 | 0 |
+
+## Kiểm thử mô phỏng và dashboard
+
+- Bộ sinh offline tạo 14 phiên SSI_ONLY và 1.400 mã-lượt. Phép tính độc lập bằng phân số khớp P/V/R/M. Tại phiên mô phỏng 26/11/2026, P/V/P&V là 6/11/0.
+- AppTest với dữ liệu mô phỏng xác nhận 5 tab, 4 biểu đồ, 100 mã, lựa chọn khoảng lịch sử, thao tác đổi ngày và nhãn **DỮ LIỆU MÔ PHỎNG**.
+- Với SQLite công khai, AppTest xác nhận 5 tab, 4 biểu đồ, phiên mặc định 26/11/2026, 100 mã và lựa chọn **Toàn bộ lịch sử**. Trang dashboard trả HTTP 200 và điểm kiểm tra sức khỏe trả `ok`.
+- Các kết quả trên xác nhận hành vi qua HTTP và AppTest. Bố cục trực quan trong trình duyệt chưa được xác minh trong các lần kiểm thử này.
+
+## Kiểm chứng dữ liệu nghiên cứu
+
+Phép tính độc lập từ SQLite công khai khớp P/V/R cho 400 mã-lượt NEO_SSI và 134.858 mã-lượt SSI_ONLY, cùng 1.428 trạng thái M. Ngày 26/11/2026 có 100 mã hợp lệ và P/V/P&V là 0/32/0. Kết quả trên bốn khoảng lịch sử và ba ngưỡng RVOL khớp các mốc nghiên cứu.
+
+Xem [cách chạy bộ hồi quy công khai](REPRODUCIBILITY.md) và [các mốc đối chiếu chi tiết](../research_data/README.md).
