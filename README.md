@@ -36,32 +36,26 @@ NEO cung cấp dữ liệu cổ phiếu ở phiên đánh giá qua `stockDetail`
 
 P và V là hai sự kiện riêng. R và M cung cấp bối cảnh. Dữ liệu thiếu được phản ánh trong độ phủ và không tính vào mẫu số tỷ lệ sự kiện.
 
-## Cài đặt trên Windows
-
-Từ thư mục checkout, dùng Python 3.13 trong môi trường riêng:
+## Chạy ngay sau khi clone trên Windows
 
 ```powershell
+git clone https://github.com/pnga1206/strategy-pulse-neo.git
+Set-Location strategy-pulse-neo
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m pip install pytest
+$py = '.\.venv\Scripts\python.exe'
+& $py -m pip install -r requirements.txt pytest
+& $py -B data_sample/generate_demo.py
+$env:STRATEGY_PULSE_DB = (Resolve-Path data_sample/simulated.sqlite3).Path
+& $py -B -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-Dashboard chỉ cần SQLite có schema của dự án. Credential trong `.env` chỉ cần khi thu thập dữ liệu được cấp quyền. Khi có quyền, sao chép `.env.example` thành `.env` ở máy cá nhân và điền các biến tương ứng với nhà cung cấp. Giữ file này ngoài Git. Auto-EOD và script chẩn đoán có thể gọi API khi chạy ở chế độ thu thập.
+Dùng Python 3.13. Trình duyệt mở tại `http://127.0.0.1:8501`. Bộ sinh chỉ cần chạy một lần và không ghi đè SQLite có sẵn. Bản demo có dữ liệu cho 100 mã, ngày mặc định 26/11/2026 và đầy đủ năm tab. Dashboard hiển thị nhãn **DỮ LIỆU MÔ PHỎNG**. Sau khi cài thư viện, quy trình trên không cần API key hoặc IP whitelist.
 
-## Chạy dashboard và bàn giao dữ liệu
-
-SQLite nghiên cứu, backup và raw snapshot không được phân phối qua GitHub. Phương án demo là trình diễn trên máy có dữ liệu đã được cấp quyền, hoặc cung cấp ảnh/video và bảng tổng hợp trong báo cáo sau khi rà điều khoản chia sẻ. Chỉ bàn giao SQLite hoặc fixture qua kênh riêng khi quyền phân phối đã được xác nhận.
-
-Với một SQLite được phép sử dụng, trỏ biến môi trường vào bản được bàn giao:
-
-```powershell
-$env:STRATEGY_PULSE_DB = (Resolve-Path 'path-to-authorized.sqlite3').Path
-.\.venv\Scripts\python.exe -B -m streamlit run app.py --server.address 127.0.0.1
-```
-
-Có thể bỏ biến môi trường nếu dùng tên mặc định `strategy_pulse.sqlite3` ở thư mục dự án. Để nghiệm thu trạng thái rỗng từ checkout, chạy `.\.venv\Scripts\python.exe -B scan.py init-db` **chỉ khi chưa có** `strategy_pulse.sqlite3`, sau đó mở dashboard. Kho khởi tạo rỗng chỉ dùng để kiểm tra cài đặt. Bộ chọn mặc định ở 26/11/2026, có chế độ xem phiên mới nhất trong kho và báo rõ khi ngày được chọn không có kết quả.
+Để xem kết quả nghiên cứu, đặt `STRATEGY_PULSE_DB` trỏ tới bản SQLite được cấp quyền. SQLite thật, backup và raw snapshot được giữ ngoài GitHub. Chỉ thu thập NEO/SSI khi có quyền và cấu hình cần thiết. Sao chép `.env.example` thành `.env` cục bộ để cấu hình thu thập. Không dùng Auto-EOD hay lệnh thu thập khi kiểm demo offline.
 
 ## Kiểm thử và tái lập
+
+Mở một terminal tại checkout và chạy `& .\.venv\Scripts\python.exe -X utf8 -B data_sample/verify_demo.py` để tính lại độc lập từ đầu vào mô phỏng và kiểm tra AppTest với dữ liệu có sẵn.
 
 Bộ test được giữ nguyên. Chạy tập offline không cần fixture nhà cung cấp từ checkout sạch:
 
@@ -93,6 +87,10 @@ Với dữ liệu được phép và một scan NEO phù hợp, `validation/vali
 | `eod_*.py`, `scripts/` | Điều phối EOD, xác minh, publish và recovery. |
 | `historical_*.py`, `vn100_20261116.json` | Tính và chạy batch lịch sử trên rổ cố định. |
 | `validation/`, `test_*.py` | Đối chiếu độc lập và hồi quy. |
+| `data_sample/` | Sinh và kiểm tra SQLite mô phỏng offline. |
+| `docs/`, `report/` | Hướng dẫn kiến trúc, dữ liệu, tái lập và vị trí PDF chính thức. |
+
+Đối chiếu các mốc định lượng trong báo cáo theo [hướng dẫn tái lập](docs/REPRODUCIBILITY.md). Xem [đối chiếu đề bài](docs/ARCHITECTURE.md), [từ điển dữ liệu](docs/DATA_DICTIONARY.md) và [kết quả kiểm thử](docs/TEST_RESULTS.md).
 
 ## Giới hạn và mục đích học thuật
 

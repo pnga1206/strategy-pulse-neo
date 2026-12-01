@@ -815,6 +815,8 @@ def main():
         revision = file_revision(path)
         with closing(open_readonly(path)) as conn:
             conn.execute('BEGIN')
+            if conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='simulated_dataset'").fetchone():
+                st.warning('DỮ LIỆU MÔ PHỎNG · OHLCV và chỉ số được tạo để kiểm thử chức năng, không phải dữ liệu từ NEO hoặc SSI.')
             options = snapshots(conn)
             latest = best_scan(conn, [scan for scan in options if scan[1] == options[0][1]]) if options else None
             updated = conn.execute('SELECT max(calculated_at) FROM ns_results WHERE scan_id=?',
